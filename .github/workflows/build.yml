@@ -62,6 +62,9 @@ jobs:
           npm --prefix frontend test
           npm --prefix frontend run typecheck
 
+      - name: 准备 sidecar（Rust 构建依赖 externalBin）
+        run: npm --prefix desktop run sidecar
+
       - name: 桌面端 Rust 测试
         run: npm --prefix desktop test
 
