@@ -1,0 +1,17 @@
+# Gitleaks 配置：启用内置规则，并放行文档/测试中的占位凭证
+[extend]
+useDefault = true
+
+# 仅当命中内容同时位于指定目录且形如占位 token 时才放行，避免掩盖真实凭证
+[[allowlists]]
+description = "文档与测试中的占位 GitHub Token，不是真实凭证"
+condition = "AND"
+regexTarget = "match"
+paths = [
+  '''^docs/''',
+  '''^backend/tests/''',
+  '''^frontend/e2e/''',
+]
+regexes = [
+  '''ghp_(?:x{3,}|newtokenx+|new_token|test(?:_token)?|monkey|fake)(?:[^0-9A-Za-z]|$)''',
+]
