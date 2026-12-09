@@ -103,6 +103,14 @@ jobs:
             target: aarch64-apple-darwin
             bundles: app
             artifact: macos-arm64
+          - os: macos-15-intel      # Intel runner
+            target: x86_64-apple-darwin
+            bundles: app
+            artifact: macos-x64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+            artifact: windows-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
