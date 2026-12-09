@@ -1,0 +1,22 @@
+# ============ 依赖与构建 ============
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ============ 本地配置 ============
+*.local
+
+# ============ 测试 ============
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# ============ IDE & OS ============
+.idea/
+.vscode/
+.DS_Store
+*.swp

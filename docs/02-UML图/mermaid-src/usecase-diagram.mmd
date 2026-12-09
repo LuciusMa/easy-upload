@@ -1,0 +1,50 @@
+graph TD
+    subgraph Actor[用户]
+        U[操作用户]
+    end
+
+    subgraph EasyUpload[EasyUpload 图床管理工具]
+        UC_Upload((上传图片))
+        UC_Compress((自动压缩预览图))
+        UC_ViewGallery((查看已上传图片))
+        UC_GetLinks((获取图片链接))
+        UC_Sync((同步远程图床))
+        UC_ManageProvider((管理图床配置))
+        UC_FolderUpload((文件夹递归上传))
+        UC_FolderNav((文件夹浏览))
+    end
+
+    subgraph External[外部系统]
+        GitHub[GitHub]
+        R2[Cloudflare R2]
+    end
+
+    %% 主用例关系
+    U --> UC_Upload
+    U --> UC_FolderUpload
+    U --> UC_ViewGallery
+    U --> UC_Sync
+    U --> UC_ManageProvider
+
+    %% 包含关系
+    UC_Upload -.->|include| UC_Compress
+    UC_FolderUpload -.->|include| UC_Upload
+    UC_ViewGallery -.->|include| UC_FolderNav
+    UC_ViewGallery -.->|extend| UC_GetLinks
+
+    %% 外部交互
+    UC_Upload --> GitHub
+    UC_Upload --> R2
+    UC_Sync --> GitHub
+    UC_Sync --> R2
+    UC_GetLinks --> GitHub
+    UC_GetLinks --> R2
+
+    %% 样式
+    classDef actor fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#01579b
+    classDef usecase fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#e65100
+    classDef external fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#4a148c
+
+    class U actor
+    class UC_Upload,UC_Compress,UC_ViewGallery,UC_GetLinks,UC_Sync,UC_ManageProvider,UC_FolderUpload,UC_FolderNav usecase
+    class GitHub,R2 external

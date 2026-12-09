@@ -1,0 +1,39 @@
+flowchart TD
+    Start([用户触发同步]) --> SelectProvider[选择图床 Provider]
+    SelectProvider --> SetRoot[设置同步根路径]
+    SetRoot --> CreateSyncLog[创建同步日志记录]
+    
+    CreateSyncLog --> ListRemote[调用 Provider.listObjects<br/>递归列出远程文件]
+    
+    ListRemote --> Compare{与本地数据库对比}
+    
+    Compare -->|远程存在<br/>本地不存在| SaveNew[保存新记录]
+    Compare -->|远程存在<br/>本地也存在| UpdateLastSync[更新 last_synced_at]
+    Compare -->|本地存在<br/>远程不存在| MarkDeleted[标记 deleted = true]
+    
+    SaveNew --> Next{还有更多?}
+    UpdateLastSync --> Next
+    MarkDeleted --> Next
+    
+    Next -->|是| ListRemote
+    Next -->|否| Complete[更新同步状态为 completed]
+    
+    Complete --> RefreshView[前端刷新文件夹树]
+    RefreshView --> End([同步完成])
+
+    subgraph Conflict[冲突处理策略]
+        direction TB
+        C1[远程文件 size/mtime 变化] --> C2[标记为 needs_update]
+        C2 --> C3[提示用户<br/>可选：覆盖/跳过]
+    end
+
+    Compare -.-> Conflict
+
+    classDef startend fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+    classDef process fill:#bbdefb,stroke:#1565c0,stroke-width:2px
+    classDef decision fill:#fff9c4,stroke:#f57f17,stroke-width:2px
+    classDef subproc fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+    
+    class Start,End startend
+    class SelectProvider,SetRoot,CreateSyncLog,ListRemote,SaveNew,UpdateLastSync,MarkDeleted,Complete,RefreshView,Conflict,C1,C2,C3 process
+    class Compare,Next decision

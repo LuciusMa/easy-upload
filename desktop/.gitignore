@@ -1,0 +1,30 @@
+# ============ 依赖 ============
+node_modules/
+
+# ============ Tauri / Rust 构建产物 ============
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/
+!/src-tauri/binaries/.gitkeep
+
+# ============ Sidecar 准备产物（prepare-sidecar.mjs 生成）============
+src-tauri/.sidecar-tmp/
+src-tauri/resources/backend/bundle.cjs
+src-tauri/resources/backend/node_modules/
+!/src-tauri/resources/backend/.gitkeep
+
+# ============ 桌面端打包输出 ============
+src-tauri/bundle/
+*.app
+*.dmg
+*.pkg
+*.exe
+*.msi
+*.deb
+*.rpm
+
+# ============ IDE & OS ============
+.idea/
+.vscode/
+.DS_Store
+*.swp

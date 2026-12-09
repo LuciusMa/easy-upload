@@ -1,0 +1,19 @@
+{
+  "name": "easyupload-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "sidecar": "node scripts/prepare-sidecar.mjs",
+    "dev:frontend": "cd ../frontend && npm run dev",
+    "dev:desktop": "npm run sidecar && tauri dev",
+    "dev": "echo '请分两步运行:\\n  终端1: cd desktop && npm run dev:frontend\\n  终端2: cd desktop && npm run dev:desktop' && exit 1",
+    "test": "cd src-tauri && cargo test",
+    "build:app": "npm run sidecar && tauri build",
+    "build:mac": "npm run build:app && bash scripts/sign-app.sh",
+    "build": "npm run build:mac"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

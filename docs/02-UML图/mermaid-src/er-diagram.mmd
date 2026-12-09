@@ -1,0 +1,102 @@
+erDiagram
+    PROVIDER_CONFIGS ||--o{ IMAGES : belongs_to
+    PROVIDER_CONFIGS ||--o{ FOLDERS : has
+    PROVIDER_CONFIGS ||--o{ SYNC_LOGS : triggers
+    FOLDERS ||--o{ FOLDERS : parent_of
+    FOLDERS ||--o{ IMAGES : contains
+    UPLOAD_TASKS ||--o{ UPLOAD_TASK_FILES : contains
+    PROVIDER_CONFIGS ||--o{ UPLOAD_TASKS : target_of
+
+    PROVIDER_CONFIGS {
+        bigint id PK
+        varchar provider_type
+        varchar name
+        text credentials_encrypted
+        text settings_json
+        int is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    IMAGES {
+        bigint id PK
+        bigint provider_config_id FK
+        bigint folder_id FK
+        varchar original_name
+        varchar remote_key
+        varchar preview_remote_key
+        varchar original_url
+        varchar preview_url
+        bigint original_size
+        bigint preview_size
+        varchar content_type
+        int width
+        int height
+        varchar folder_path
+        datetime uploaded_at
+        datetime last_synced_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    FOLDERS {
+        bigint id PK
+        bigint provider_config_id FK
+        bigint parent_id FK
+        varchar name
+        varchar remote_path
+        int image_count
+        datetime created_at
+        datetime updated_at
+    }
+
+    SYNC_LOGS {
+        bigint id PK
+        bigint provider_config_id FK
+        varchar provider_type
+        varchar sync_type
+        varchar status
+        text error_message
+        int objects_added
+        int objects_updated
+        int objects_removed
+        datetime started_at
+        datetime completed_at
+        datetime created_at
+    }
+
+    UPLOAD_TASKS {
+        bigint id PK
+        bigint provider_config_id FK
+        varchar batch_id
+        varchar status
+        int total_files
+        int completed_files
+        int failed_files
+        text error_message
+        datetime started_at
+        datetime completed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    UPLOAD_TASK_FILES {
+        bigint id PK
+        bigint task_id FK
+        varchar local_path
+        varchar relative_path
+        varchar original_name
+        varchar status
+        int progress
+        text error_message
+        bigint image_id FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    APP_METADATA {
+        varchar key PK
+        text value
+        varchar description
+        datetime updated_at
+    }

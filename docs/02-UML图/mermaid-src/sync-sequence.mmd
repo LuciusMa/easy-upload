@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant User as 用户
+    participant Frontend as Vue3 前端
+    participant Backend as SyncService
+    participant Provider as 图床 Provider<br/>(GitHub/R2)
+    participant DB as 数据库
+
+    User->>Frontend: 点击同步按钮
+    Frontend->>Backend: POST /api/sync { provider, rootPath }
+    
+    Backend->>DB: INSERT sync_logs (created)
+    DB-->>Backend: logId
+    
+    Backend->>Provider: listObjects(prefix=rootPath, recursive=true)
+    
+    loop 分页获取
+        Provider->>Provider: GitHub Contents API<br/>或 S3 ListObjectsV2
+        Provider-->>Backend: [{ key, size, lastModified }, ...]
+        Backend->>DB: upsert 批量对比
+    end
+    
+    Backend->>Backend: 对比远程 vs 本地
+    
+    loop 处理差异
+        alt 远程新增 → 本地无记录
+            Backend->>DB: INSERT images
+        else 远程存在 → 本地也存在
+            Backend->>DB: UPDATE images SET last_synced_at
+        else 本地有 → 远程无
+            Backend->>DB: UPDATE images SET deleted = true
+        end
+    end
+    
+    Backend->>DB: UPDATE sync_logs SET status = 'completed'
+    DB-->>Backend: OK
+    
+    Backend-->>Frontend: { synced: 150, added: 5, removed: 2 }
+    Frontend->>User: 显示同步结果 + 刷新文件夹树

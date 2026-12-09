@@ -1,0 +1,55 @@
+flowchart TD
+    Start([用户选择文件/文件夹]) --> CheckType{输入类型?}
+    
+    CheckType -->|单/多文件| Validate
+    CheckType -->|文件夹| ScanFolder
+    
+    ScanFolder --> RecursiveScan[递归扫描图片文件]
+    RecursiveScan --> BuildList[构建上传列表<br/>保留相对路径]
+    BuildList --> Validate
+    
+    Validate{文件校验}
+    Validate -->|格式/大小合规| CreateTask[创建上传任务]
+    Validate -->|不合规| Reject[提示错误并跳过]
+    
+    CreateTask --> ShowProgress[显示上传进度面板]
+    ShowProgress --> Queue[加入上传队列]
+    
+    Queue --> WorkerPool[并发 Worker Pool<br/>默认 3 并发]
+    
+    WorkerPool --> ForEach[逐个处理文件]
+    ForEach --> GenPreview[生成预览图<br/>sharp 压缩]
+    GenPreview --> UploadOriginal[上传原图到图床]
+    GenPreview --> UploadPreview[上传预览图到图床]
+    
+    UploadOriginal --> SaveDB[保存元数据到数据库]
+    UploadPreview --> SaveDB
+    
+    SaveDB --> MoreFiles{队列还有文件?}
+    MoreFiles -->|是| ForEach
+    MoreFiles -->|否| ShowResult[显示上传结果汇总]
+    
+    ShowResult --> End([完成])
+    Reject --> End
+
+    subgraph Compression[图片压缩流水线]
+        direction TB
+        C1[读取原始文件] --> C2[获取图片元数据<br/>宽/高/格式/大小]
+        C2 --> C3{需要压缩?}
+        C3 -->|尺寸已合规| C4[跳过压缩]
+        C3 -->|需要压缩| C5[resize 缩放]
+        C5 --> C6[格式转换<br/>JPEG/PNG → WebP]
+        C6 --> C7[输出预览图 Buffer]
+        C4 --> C7
+    end
+    
+    GenPreview -.-> Compression
+
+    classDef startend fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+    classDef process fill:#bbdefb,stroke:#1565c0,stroke-width:2px
+    classDef decision fill:#fff9c4,stroke:#f57f17,stroke-width:2px
+    classDef subproc fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+    
+    class Start,End startend
+    class Validate,Reject,CreateTask,ShowProgress,Queue,WorkerPool,ShowResult,ScanFolder,RecursiveScan,BuildList,SaveDB,GenPreview,UploadOriginal,UploadPreview,Compression,C1,C2,C4,C5,C6,C7 process
+    class CheckType,MoreFiles,C3 decision

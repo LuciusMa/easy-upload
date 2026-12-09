@@ -1,0 +1,41 @@
+sequenceDiagram
+    participant User as 用户
+    participant Frontend as Vue3 前端
+    participant Backend as Fastify 后端
+    participant Processor as 图片处理器<br/>(sharp)
+    participant Provider as 图床 Provider
+    participant DB as 数据库
+
+    User->>Frontend: 选择文件并确认上传
+    Frontend->>Frontend: 本地校验(格式/大小)
+    
+    loop 每个文件
+        Frontend->>Backend: POST /api/upload (multipart)
+        Backend->>Backend: 生成 remoteKey + 唯一ID
+        
+        Backend->>Processor: generatePreview(原图 Buffer)
+        Processor->>Processor: metadata() → resize() → format()
+        Processor-->>Backend: 返回预览图 Buffer + 元数据
+        
+        par 并发上传
+            Backend->>Provider: upload(原图, remoteKey)
+            Provider->>Provider: GitHub API / S3 Upload
+            Provider-->>Backend: { originalURL, size }
+        and
+            Backend->>Provider: upload(预览图, preview_remoteKey)
+            Provider-->>Backend: { previewURL, size }
+        end
+        
+        Backend->>DB: INSERT images (元数据)
+        DB-->>Backend: OK
+        
+        Backend-->>Frontend: WS 推送进度 + 结果
+    end
+    
+    Backend-->>Frontend: POST /api/upload → 汇总 JSON
+    Frontend->>User: 显示上传结果
+    
+    rect rgb(230, 245, 255)
+        Note over Backend,DB: WebSocket 进度推送
+        Backend->>Frontend: WS: { taskId, percentage, stage }
+    end
