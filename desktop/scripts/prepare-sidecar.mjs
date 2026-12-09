@@ -64,7 +64,7 @@ function prune(root) {
     '.gitlab',
     'scripts',
   ]);
-  const dropFiles = /\.(md|markdown|txt|map|ts)$/;
+  const dropFiles = /\.(md|markdown|txt|map|ts|o)$/;
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     const target = path.join(root, entry.name);
     if (entry.isDirectory()) {
@@ -139,7 +139,18 @@ try {
 
 // 6) 清理非运行时文件
 console.log('==> 清理非运行时文件');
-prune(path.join(RESOURCES, 'node_modules'));
+const nodeModules = path.join(RESOURCES, 'node_modules');
+// linuxdeploy 会解析 AppDir 内所有 ELF 的依赖，musl 变体在 glibc 环境下
+// 找不到 libc.musl-x86_64.so.1 会导致 AppImage 打包直接失败，且运行时不需要
+const imgDir = path.join(nodeModules, '@img');
+if (fs.existsSync(imgDir)) {
+  for (const name of fs.readdirSync(imgDir)) {
+    if (name.includes('linuxmusl')) {
+      fs.rmSync(path.join(imgDir, name), { recursive: true, force: true });
+    }
+  }
+}
+prune(nodeModules);
 
 console.log('');
 console.log('✅ sidecar 准备完成');
