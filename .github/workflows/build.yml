@@ -119,10 +119,11 @@ jobs:
         shell: bash
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
+          NO_STRIP: 'true'
         run: |
           cd desktop
           npm run sidecar
-          npx tauri build --target "$TARGET_TRIPLE" --bundles "${{ matrix.bundles }}"
+          npx tauri build --target "$TARGET_TRIPLE" --bundles "${{ matrix.bundles }}" --verbose
 
       - name: 收集 macOS 产物（ad-hoc 签名 + zip）
         if: runner.os == 'macOS'
