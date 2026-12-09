@@ -119,7 +119,6 @@ jobs:
         shell: bash
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
-          NO_STRIP: 'true'
         run: |
           cd desktop
           npm run sidecar
