@@ -34,7 +34,7 @@
 │  Desktop: Tauri 2 (Rust) + Node sidecar      │
 ├─────────────────────────────────────────────┤
 │ Backend Service                              │
-│  Runtime:    Node.js 20+ (LTS)               │
+│  Runtime:    Node.js 22+ (LTS)               │
 │  Framework:  Fastify 5 (插件化 + WebSocket)   │
 │  Language:   TypeScript 5.7 (strict)         │
 │  Image:      sharp (libvips)                 │

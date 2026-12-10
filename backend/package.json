@@ -5,7 +5,7 @@
   "description": "EasyUpload 图床管理工具 - 后端服务",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "tsx watch src/main.ts",
@@ -24,7 +24,7 @@
     "@fastify/websocket": "^11.0.2",
     "@octokit/rest": "^21.0.2",
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "^13.2.0",
     "dotenv": "^16.4.7",
     "fastify": "^5.2.0",
     "jsonwebtoken": "^9.0.2",

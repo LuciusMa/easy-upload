@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # EasyUpload 后端镜像
-FROM node:20-bookworm-slim AS base
+FROM node:22-bookworm-slim AS base
 
 # sharp / better-sqlite3 原生模块需要的构建工具
 RUN apt-get update \

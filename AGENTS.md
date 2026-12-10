@@ -4,7 +4,7 @@
 
 ## 项目一句话
 
-多图床（GitHub / Cloudflare R2）统一上传管理工具。形态有两种：Tauri 桌面客户端（内嵌 Node sidecar）与 Docker Web 部署（JWT 认证）。前端 Vue 3 + Vite，后端 Node.js 20 + Fastify 5 + TypeScript，SQLite。
+多图床（GitHub / Cloudflare R2）统一上传管理工具。形态有两种：Tauri 桌面客户端（内嵌 Node sidecar）与 Docker Web 部署（JWT 认证）。前端 Vue 3 + Vite，后端 Node.js 22 + Fastify 5 + TypeScript，SQLite。
 
 ## 常用命令
 
@@ -62,7 +62,7 @@ cd desktop && npm test
 
 ## 编码约定
 
-- TypeScript strict，Node 20+，ESM。后端测试用 vitest，前端组件测试用 vitest + @vue/test-utils（jsdom）。
+- TypeScript strict，Node 22+，ESM。后端测试用 vitest，前端组件测试用 vitest + @vue/test-utils（jsdom）。
 - 核心逻辑改动先写测试（TDD）；Service、Provider、通用工具必须有单测。
 - 通用工具优先复用现有实现（`backend/src/shared/`），不要重复造轮子。
 - 不写 `any` 兜底；错误统一走 `shared/` 的错误类型与 errorHandler。
@@ -82,3 +82,4 @@ cd desktop && npm test
 - `UploadService.runBatch` 在去重命中/冲突跳过时不要补发通用的 `done` 事件，否则会覆盖去重链接字段。
 - 远端 key 拼 URL 时必须做路径编码，否则含空格的文件预览 400。
 - 集成测试 `backend/tests/integration/api.test.mjs` 需要先启动后端并配置真实 R2 凭证，默认不随 `npm test` 运行。
+- `better-sqlite3` 必须保持 13+（N-API 实现）：11/12 在 Node 24 下 GC 回收 prepared statement 时会命中 `RemoveEnvironmentCleanupHook` 断言，直接 SIGABRT 掉整个后端进程（表现为界面 Network Error、同步日志停在「进行中」）。
