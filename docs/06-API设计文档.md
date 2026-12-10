@@ -1,7 +1,7 @@
 # EasyUpload 图床管理工具 - API 接口设计文档
 
 > 状态：现行  
-> 版本：v1.6  
+> 版本：v1.7  
 > 日期：2026-12-07（初版 2026-10-20）  
 > 基础路径：`/api`  
 > 认证：桌面端本地模式无需认证；服务器部署使用 JWT  
@@ -827,6 +827,9 @@ GET /api/sync/:providerConfigId/logs
 
 当前没有 `/api/sync/logs/:id` 详情接口；列表已包含一次同步的完整统计。
 
+> 时间字段：`started_at` / `completed_at` / `created_at` 均为 UTC（`YYYY-MM-DD HH:MM:SS`，无时区后缀），前端按本机时区展示。
+> 中断收尾：服务启动时会把上次进程异常退出残留的 `running` 记录更新为 `failed`，`error_message` 为「同步未完成（后端进程中断）」，`completed_at` 记为启动时间。
+
 ---
 
 ## 7. 健康检查
@@ -1229,6 +1232,7 @@ POST /api/deletion-residuals/retry
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| v1.7 | 2026-12-10 | 同步日志章节补充时间字段时区约定与启动时中断记录收尾行为 |
 | v1.6 | 2026-12-09 | 图床 settings 新增 `generateDerivatives`（默认 true）；补充修复接口在开关关闭时的行为 |
 | v1.5 | 2026-12-09 | 图片响应示例移除 `deleted` / `deleted_at`（schema v7 已删除字段） |
 | v1.4 | 2026-12-09 | 对账新增 `POST /api/reconcile/adopt-legacy`；`legacy_variant` 条目增加 `role` / `format` |
