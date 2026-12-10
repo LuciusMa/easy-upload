@@ -150,6 +150,25 @@ if (fs.existsSync(imgDir)) {
     }
   }
 }
+// better-sqlite3 13 起把各平台预编译文件都放在包内，同样会让 linuxdeploy
+// 解析到 musl 产物而失败，这里只保留目标平台那一份
+const sqlitePrebuilds = path.join(nodeModules, 'better-sqlite3', 'prebuilds');
+if (fs.existsSync(sqlitePrebuilds)) {
+  const osName = TRIPLE.includes('darwin')
+    ? 'darwin'
+    : TRIPLE.includes('windows')
+      ? 'win32'
+      : TRIPLE.includes('musl')
+        ? 'linuxmusl'
+        : 'linux';
+  const archName = TRIPLE.startsWith('aarch64') ? 'arm64' : 'x64';
+  const keepPrebuild = `${osName}-${archName}.node`;
+  for (const name of fs.readdirSync(sqlitePrebuilds)) {
+    if (name !== keepPrebuild) {
+      fs.rmSync(path.join(sqlitePrebuilds, name), { force: true });
+    }
+  }
+}
 prune(nodeModules);
 
 console.log('');
