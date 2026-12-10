@@ -183,6 +183,8 @@ npm run build:app      # 仅 sidecar → tauri build（Windows / Linux 用）
 - `.app` — macOS 应用（约 235MB）
 - `.dmg` — 安装包（约 65MB）
 
+跨平台出包由 GitHub Actions 完成（`.github/workflows/build.yml`）：push/PR 执行 `secret-scan` + `test` 门禁；`workflow_dispatch` 或 `v*` tag 产出四平台产物（macOS arm64/x64 zip、Windows NSIS `.exe`、Linux `.AppImage`），在对应 run 的 Artifacts 下载。
+
 ### 五、Docker 部署（Web 模式）
 
 ```bash
@@ -285,7 +287,7 @@ npm test                               # 4 个桌面端 Rust 单元测试
 ## ⚠️ 已知限制
 
 1. **桌面端体积**：sidecar 嵌入完整 Node.js + sharp 原生模块，`.dmg` ~66MB。Electron 反而因为没有 sharp 原生依赖可能更小，但 Tauri 的优势是内存占用（~50MB vs Electron ~200MB）。
-2. **三平台 cross-build**：当前仅在 macOS 实测通过（本机构建产物为 x86_64）。Windows / Linux 需要在对应平台构建（sidecar 二进制与平台绑定）。
+2. **跨平台构建**：本机（macOS）只能构建 macOS；Windows / Linux 由 GitHub Actions 在对应 runner 构建（sidecar 二进制与平台绑定），CI 已实测出包，但尚未做实机安装冒烟。
 3. **Server 模式首次登录**：Server 模式下首次访问会进入 Onboarding，调用 `POST /api/auth/initialize` 创建管理员；桌面模式自动跳过认证。
 4. **R2 自定义域名**：R2 未配置 `customDomain` 时会生成 `https://{bucket}.{accountId}.r2.cloudflarestorage.com/{key}`，Bucket 未开放公共访问时链接无法直接打开。
 5. **MySQL 已搁置**：当前只支持 SQLite。持久化层通过 `IRepository` 抽象与 `createRepository` 工厂隔离，未来更换数据库时新增实现即可，不需要改业务层。
@@ -315,7 +317,7 @@ npm test                               # 4 个桌面端 Rust 单元测试
 | 13 | [发布说明](docs/13-发布说明.md) | 现行 | 版本内容、已知问题、升级说明 |
 | 14 | [需求追踪矩阵](docs/14-需求追踪矩阵.md) | 现行 | 需求 → 设计 → 实现 → 测试 |
 | 15 | [当前架构梳理](docs/15-当前架构梳理.md) | 现行 | 架构现状、核心数据流、问题清单（P1-P3） |
-| 18 | [跨平台构建与 CI 发布方案](docs/18-跨平台构建与CI发布方案.md) | 草案 | 保留 Tauri、Node 化构建脚本、GitHub Actions 四平台出包与分发 |
+| 18 | [跨平台构建与 CI 发布方案](docs/18-跨平台构建与CI发布方案.md) | 已落地 | 保留 Tauri、Node 化构建脚本、GitHub Actions 四平台出包与分发（CI 已验证） |
 
 ---
 
