@@ -73,7 +73,7 @@
       </thead>
       <tbody>
         <tr v-for="log in logs" :key="log.id">
-          <td>{{ formatTime(log.started_at) }}</td>
+          <td>{{ formatLocalTime(log.started_at) }}</td>
           <td>
             <n-tag
               size="small"
@@ -109,6 +109,7 @@ import { syncApi } from '@/api';
 import type { SyncLogRecord, SyncResult } from '@/api/types';
 import { useProviderStore } from '@/stores/provider';
 import ImageRepairModal from '@/components/ImageRepairModal.vue';
+import { formatLocalTime } from '@/utils/format';
 
 const providerStore = useProviderStore();
 const message = useMessage();
@@ -154,10 +155,6 @@ async function onSync(): Promise<void> {
     syncing.value = false;
     void loadLogs();
   }
-}
-
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleString('zh-CN', { hour12: false });
 }
 
 function statusText(s: string): string {
