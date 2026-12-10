@@ -1,6 +1,6 @@
 [package]
 name = "easyupload"
-version = "0.1.1"
+version = "0.1.2"
 description = "EasyUpload 图床管理工具"
 authors = ["you"]
 edition = "2021"
