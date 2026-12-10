@@ -201,6 +201,8 @@ onMounted(async () => {
 <style scoped>
 .page {
   padding: 24px 32px;
+  max-width: 1440px;
+  margin: 0 auto;
 }
 
 .header h2 {
@@ -217,7 +219,7 @@ onMounted(async () => {
 .tree-panel {
   width: 220px;
   flex-shrink: 0;
-  border: 1px solid #efefef;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px;
   max-height: calc(100vh - 140px);

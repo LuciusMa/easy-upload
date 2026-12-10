@@ -4,7 +4,7 @@
       bordered
       :width="200"
       :native-scrollbar="false"
-      style="background: #fafafa"
+      style="background: var(--bg-subtle)"
     >
       <div class="sider-inner">
         <div>
@@ -232,7 +232,7 @@ onMounted(async () => {
 
 .sider-footer {
   padding: 12px;
-  border-top: 1px solid #efefef;
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -240,7 +240,7 @@ onMounted(async () => {
 
 .upload-mini {
   padding: 8px 10px;
-  border: 1px solid #efefef;
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;
   cursor: pointer;
@@ -248,7 +248,7 @@ onMounted(async () => {
 }
 
 .upload-mini:hover {
-  border-color: #d9d9d9;
+  border-color: var(--border-strong);
 }
 
 .upload-mini-text {
@@ -257,7 +257,7 @@ onMounted(async () => {
   align-items: center;
   margin-bottom: 6px;
   font-size: 12px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .user-row {
@@ -265,7 +265,7 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .username {

@@ -167,6 +167,8 @@ onMounted(async () => {
 <style scoped>
 .page {
   padding: 24px 32px;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 .header {
@@ -182,7 +184,7 @@ onMounted(async () => {
 .hint {
   margin-left: 12px;
   font-size: 13px;
-  color: #999;
+  color: var(--text-3);
 }
 
 .toolbar {
@@ -199,16 +201,16 @@ onMounted(async () => {
 
 .table th,
 .table td {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border);
   padding: 10px 12px;
   text-align: left;
   vertical-align: top;
 }
 
 .table th {
-  background: #fafafa;
+  background: var(--bg-subtle);
   font-weight: 600;
-  color: #666;
+  color: var(--text-2);
 }
 
 .name {
@@ -227,7 +229,7 @@ onMounted(async () => {
 
 .error {
   max-width: 260px;
-  color: #c0392b;
+  color: var(--danger);
   word-break: break-all;
 }
 </style>

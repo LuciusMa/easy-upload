@@ -37,7 +37,7 @@
             </td>
           </tr>
           <tr v-if="providerStore.providers.length === 0">
-            <td colspan="4" style="text-align: center; color: #999">暂无图床配置</td>
+            <td colspan="4" class="empty-cell">暂无图床配置</td>
           </tr>
         </tbody>
       </n-table>
@@ -64,7 +64,8 @@
       v-model:show="formShow"
       preset="card"
       :title="editingProvider ? '编辑图床' : '新增图床'"
-      style="width: 640px"
+      :style="{ width: '780px', maxWidth: '92vw' }"
+      content-style="flex: 0 0 504px; height: 504px; max-height: calc(100vh - 96px); overflow-y: auto"
     >
       <ProviderForm :key="formKey" :provider="editingProvider" @saved="onSaved">
         <template #default="{ submit, loading }">
@@ -226,12 +227,18 @@ onMounted(async () => {
 <style scoped>
 .page {
   padding: 24px 32px;
-  max-width: 960px;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 .header h2 {
   margin: 0 0 16px;
   font-size: 20px;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-3);
 }
 
 .ops {
@@ -243,6 +250,5 @@ onMounted(async () => {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 8px;
 }
 </style>

@@ -140,7 +140,7 @@ function retryFailed(): void {
 <style scoped>
 .panel {
   margin-top: 24px;
-  border: 1px solid #efefef;
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: #fff;
 }
@@ -165,7 +165,7 @@ function retryFailed(): void {
 .summary {
   font-weight: 400;
   font-size: 12px;
-  color: #888;
+  color: var(--text-3);
   white-space: nowrap;
 }
 
@@ -189,7 +189,7 @@ function retryFailed(): void {
   align-items: center;
   gap: 16px;
   padding: 8px 16px;
-  border-bottom: 1px solid #fafafa;
+  border-bottom: 1px solid var(--border);
 }
 
 .row:last-child {
@@ -231,7 +231,7 @@ function retryFailed(): void {
 
 .panel-footer {
   padding: 10px 16px;
-  border-top: 1px solid #f5f5f5;
+  border-top: 1px solid var(--border);
   text-align: right;
 }
 </style>

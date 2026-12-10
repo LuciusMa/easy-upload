@@ -1,37 +1,10 @@
 /* 图床表单共享样式（GitHub / R2 子表单复用） */
-.github-guide {
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  background: #fafafa;
-  border: 1px solid #eee;
-  border-radius: 6px;
-}
-
-.github-guide__title {
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.github-guide__steps {
-  margin: 0;
-  padding-left: 18px;
-  color: #666;
+.label-link {
+  color: var(--text-1);
   font-size: 12px;
-  line-height: 1.8;
-}
-
-.github-guide__steps a,
-.field-hint a {
-  color: #2080f0;
-  text-decoration: none;
-}
-
-.field-hint {
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #999;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
 }
 
 .credential-kept {
@@ -41,7 +14,7 @@
   width: 100%;
   padding: 4px 0;
   font-size: 12px;
-  color: #999;
+  color: var(--text-3);
 }
 
 .credential-hint-row {

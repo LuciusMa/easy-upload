@@ -102,7 +102,7 @@ const menuOptions = computed(() =>
         {
           label: '删除文件夹',
           key: 'delete',
-          props: { style: 'color: #d03050' },
+          props: { style: 'color: var(--danger)' },
         },
       ],
 );
@@ -161,10 +161,10 @@ const nodeProps = ({ option }: { option: TreeOption }) => {
 }
 
 .all-item:hover {
-  background: #f5f5f5;
+  background: var(--bg-subtle);
 }
 
 .all-item.active {
-  background: #f0f0f0;
+  background: var(--bg-muted);
 }
 </style>

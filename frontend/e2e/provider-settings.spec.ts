@@ -4,7 +4,7 @@ import { loginAs, mockCommonApi, ok, provider } from './fixtures';
 const CREATED = provider({ id: 2, name: '我的 GitHub 图床' });
 
 test.describe('图床配置引导', () => {
-  test('展示三步指引，粘贴仓库地址自动拆分并保存测试成功', async ({ page }) => {
+  test('展示 Token 获取链接，粘贴仓库地址自动拆分并保存测试成功', async ({ page }) => {
     await loginAs(page);
     await mockCommonApi(page);
 
@@ -29,7 +29,7 @@ test.describe('图床配置引导', () => {
     await page.goto('/settings');
     await page.getByRole('button', { name: '新增图床' }).click();
 
-    await expect(page.getByText('三步完成配置')).toBeVisible();
+    await expect(page.getByRole('link', { name: '如何获取？' })).toBeVisible();
     await expect(page.getByText('保存并测试', { exact: true })).toBeVisible();
 
     await page.getByPlaceholder('例如：我的 GitHub 图床').fill('我的 GitHub 图床');
@@ -231,7 +231,7 @@ test.describe('编辑图床凭证安全', () => {
     await credentialInput('Account ID').fill('account-only');
     await page.getByRole('button', { name: '保存并测试' }).click();
 
-    await expect(page.getByText('更换 R2 凭证需完整填写三项')).toBeVisible();
+    await expect(page.getByText('请填写 Access Key ID、Secret Access Key')).toBeVisible();
     expect(putCalled).toBe(false);
 
     await credentialInput('Access Key ID').fill('ak');

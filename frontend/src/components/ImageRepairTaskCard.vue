@@ -66,7 +66,7 @@ const percent = computed(() => {
 .task-card {
   width: 340px;
   padding: 14px 16px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -88,16 +88,16 @@ const percent = computed(() => {
   display: flex;
   justify-content: space-between;
   margin: 8px 0 4px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .failed {
-  color: #d03050;
+  color: var(--danger);
 }
 
 .current {
   margin-bottom: 6px;
-  color: #888;
+  color: var(--text-3);
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,7 +105,7 @@ const percent = computed(() => {
 }
 
 .hint {
-  color: #aaa;
+  color: var(--text-3);
   font-size: 12px;
 }
 
@@ -114,21 +114,21 @@ const percent = computed(() => {
 }
 
 .result.success {
-  color: #18a058;
+  color: var(--success);
 }
 
 .result.warn {
-  color: #f0a020;
+  color: var(--warning);
 }
 
 .result.error {
-  color: #d03050;
+  color: var(--danger);
   word-break: break-all;
 }
 
 .reason {
   margin-top: 4px;
-  color: #999;
+  color: var(--text-3);
   font-size: 12px;
   word-break: break-all;
 }

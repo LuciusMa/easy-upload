@@ -3,7 +3,8 @@
     :show="show"
     preset="card"
     title="复制链接"
-    style="width: 680px"
+    :style="{ width: '680px', maxWidth: '92vw' }"
+    content-style="max-height: 80vh; overflow-y: auto"
     @update:show="(v: boolean) => emit('update:show', v)"
   >
     <div v-if="image" class="link-list">
@@ -140,12 +141,12 @@ async function copy(text: string): Promise<void> {
 .section {
   font-size: 12px;
   font-weight: 600;
-  color: #999;
+  color: var(--text-3);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   margin-top: 8px;
   padding-bottom: 2px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .link-row {
@@ -157,10 +158,10 @@ async function copy(text: string): Promise<void> {
 
 .label {
   font-size: 13px;
-  color: #333;
+  color: var(--text-1);
 }
 
 .label.muted {
-  color: #bbb;
+  color: var(--text-3);
 }
 </style>

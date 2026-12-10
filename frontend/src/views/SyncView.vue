@@ -90,7 +90,7 @@
           </td>
         </tr>
         <tr v-if="logs.length === 0">
-          <td colspan="6" style="text-align: center; color: #999">暂无同步记录</td>
+          <td colspan="6" class="empty-cell">暂无同步记录</td>
         </tr>
       </tbody>
     </n-table>
@@ -188,7 +188,8 @@ onMounted(async () => {
 <style scoped>
 .page {
   padding: 24px 32px;
-  max-width: 960px;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 .header h2 {
@@ -210,7 +211,7 @@ onMounted(async () => {
 
 .hint {
   font-size: 13px;
-  color: #888;
+  color: var(--text-3);
 }
 
 .actions {
@@ -223,17 +224,17 @@ onMounted(async () => {
 .action-notes {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
-  color: #666;
+  color: var(--text-2);
   line-height: 1.6;
 }
 
 .action-notes strong {
-  color: #333;
+  color: var(--text-1);
   margin-right: 6px;
 }
 
@@ -247,7 +248,7 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #c0392b;
+  color: var(--danger);
   font-size: 12px;
 }
 
@@ -256,12 +257,17 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #d48806;
+  color: var(--warning);
   font-size: 12px;
 }
 
 .muted {
-  color: #999;
+  color: var(--text-3);
   font-size: 12px;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-3);
 }
 </style>

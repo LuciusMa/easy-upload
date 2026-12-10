@@ -3,7 +3,8 @@
     :show="show"
     preset="card"
     title="删除文件夹"
-    style="width: 560px"
+    :style="{ width: '560px', maxWidth: '92vw' }"
+    content-style="max-height: 80vh; overflow-y: auto"
     :mask-closable="!busy"
     :close-on-esc="!busy"
     @update:show="onShowChange"
@@ -112,15 +113,15 @@ function onConfirm(): void {
   padding: 10px 12px;
   border-radius: 6px;
   background: #fff4f4;
-  color: #c0392b;
+  color: var(--danger);
   line-height: 1.6;
 }
 
 .folder-row {
   padding: 12px;
-  border: 1px solid #eee;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #fafafa;
+  background: var(--bg-subtle);
   margin-bottom: 12px;
 }
 
@@ -132,25 +133,25 @@ function onConfirm(): void {
   margin-top: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #555;
+  color: var(--text-2);
   word-break: break-all;
 }
 
 .folder-count {
   margin-top: 6px;
   font-size: 12px;
-  color: #999;
+  color: var(--text-3);
 }
 
 .hint {
   margin: 0 0 16px;
   font-size: 12px;
-  color: #999;
+  color: var(--text-3);
 }
 
 .confirm-hint {
   margin: 0 0 8px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .footer {

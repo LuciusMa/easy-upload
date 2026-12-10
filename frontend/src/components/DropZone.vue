@@ -131,7 +131,7 @@ onBeforeUnmount(() => document.removeEventListener('paste', onPaste));
 <style scoped>
 .dropzone {
   position: relative;
-  border: 2px dashed #d9d9d9;
+  border: 2px dashed var(--border-strong);
   border-radius: 10px;
   padding: 48px 24px;
   text-align: center;
@@ -144,8 +144,8 @@ onBeforeUnmount(() => document.removeEventListener('paste', onPaste));
 
 .dropzone:hover,
 .dropzone.over {
-  border-color: #1a1a1a;
-  background: #fafafa;
+  border-color: var(--text-1);
+  background: var(--bg-subtle);
 }
 
 .main-text {
@@ -156,7 +156,7 @@ onBeforeUnmount(() => document.removeEventListener('paste', onPaste));
 .sub-text {
   margin-top: 8px;
   font-size: 13px;
-  color: #888;
+  color: var(--text-3);
 }
 
 .btn-row {

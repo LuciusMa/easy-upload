@@ -158,7 +158,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fafafa;
+  background: var(--bg-subtle);
   padding: 24px;
 }
 
@@ -178,7 +178,7 @@ onMounted(async () => {
 }
 
 .hint {
-  color: #666;
+  color: var(--text-2);
   font-size: 13px;
 }
 

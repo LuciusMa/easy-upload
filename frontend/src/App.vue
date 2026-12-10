@@ -18,6 +18,22 @@ const themeOverrides = {
     primaryColorHover: '#333333',
     primaryColorPressed: '#000000',
     borderRadius: '6px',
+    textColorBase: '#1a1a1a',
+    textColor1: '#1a1a1a',
+    textColor2: '#5c5c5c',
+    textColor3: '#767676',
+    placeholderColor: '#a0a0a0',
+    borderColor: '#ececec',
+    dividerColor: '#ececec',
+    hoverColor: '#f5f5f5',
+  },
+  Card: {
+    borderColor: '#ececec',
+  },
+  Table: {
+    thColor: '#fafafa',
+    thTextColor: '#5c5c5c',
+    borderColor: '#ececec',
   },
 };
 </script>

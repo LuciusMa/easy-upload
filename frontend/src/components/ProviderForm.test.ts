@@ -111,6 +111,7 @@ function mountForm(p: ProviderSafeView = provider) {
         'n-form-item-gi': FormItemStub,
         'n-select': PlainStub,
         'n-switch': SwitchStub,
+        'n-tooltip': PlainStub,
         GitHubProviderFields: true,
         R2ProviderFields: true,
       },

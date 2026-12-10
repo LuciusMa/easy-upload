@@ -3,7 +3,8 @@
     :show="show"
     preset="card"
     title="修复历史图片"
-    style="width: 480px"
+    :style="{ width: '480px', maxWidth: '92vw' }"
+    content-style="max-height: 80vh; overflow-y: auto"
     @update:show="onUpdateShow"
   >
     <n-spin :show="loading">
@@ -117,7 +118,7 @@ watch(
 <style scoped>
 .desc {
   margin: 0 0 8px;
-  color: #666;
+  color: var(--text-2);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -125,9 +126,9 @@ watch(
 .summary {
   margin-bottom: 12px;
   padding: 8px 10px;
-  background: #f7f7f7;
+  background: var(--bg-subtle);
   border-radius: 6px;
-  color: #333;
+  color: var(--text-1);
   font-size: 13px;
 }
 

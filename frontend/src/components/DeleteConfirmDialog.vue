@@ -3,7 +3,8 @@
     :show="show"
     preset="card"
     title="删除图片"
-    style="width: 600px"
+    :style="{ width: '600px', maxWidth: '92vw' }"
+    content-style="max-height: 80vh; overflow-y: auto"
     :mask-closable="!busy"
     :close-on-esc="!busy"
     @update:show="onShowChange"
@@ -123,7 +124,7 @@ function onConfirm(): void {
   padding: 10px 12px;
   border-radius: 6px;
   background: #fff4f4;
-  color: #c0392b;
+  color: var(--danger);
   line-height: 1.6;
 }
 
@@ -139,8 +140,8 @@ function onConfirm(): void {
   height: 64px;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid #eee;
-  background: #fafafa;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
 }
 
 .image-meta {
@@ -157,7 +158,7 @@ function onConfirm(): void {
 .sub {
   margin-top: 4px;
   font-size: 12px;
-  color: #999;
+  color: var(--text-3);
 }
 
 .files {
@@ -174,7 +175,7 @@ function onConfirm(): void {
   padding-left: 18px;
   max-height: 180px;
   overflow: auto;
-  color: #555;
+  color: var(--text-2);
 }
 
 .files li {
@@ -186,7 +187,7 @@ function onConfirm(): void {
 
 .confirm-hint {
   margin: 0 0 8px;
-  color: #666;
+  color: var(--text-2);
 }
 
 .footer {

@@ -130,7 +130,7 @@ const scopesWithItems = computed(() =>
 }
 
 .meta {
-  color: #666;
+  color: var(--text-2);
   font-size: 13px;
 }
 
@@ -148,7 +148,7 @@ const scopesWithItems = computed(() =>
 }
 
 .hint {
-  color: #999;
+  color: var(--text-3);
   font-size: 12px;
 }
 
@@ -161,7 +161,7 @@ const scopesWithItems = computed(() =>
   font-size: 13px;
   margin-bottom: 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .item {
@@ -182,7 +182,7 @@ const scopesWithItems = computed(() =>
 
 .note {
   font-size: 12px;
-  color: #999;
+  color: var(--text-3);
   margin-top: 2px;
 }
 </style>

@@ -94,7 +94,7 @@ function onThumbClick(img: ImageRecord): void {
 }
 
 .card {
-  border: 1px solid #efefef;
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
   background: #fff;
@@ -105,12 +105,12 @@ function onThumbClick(img: ImageRecord): void {
 }
 
 .card:hover {
-  border-color: #18a058;
+  border-color: var(--success);
 }
 
 .thumb {
   aspect-ratio: 1;
-  background: #fafafa;
+  background: var(--bg-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -138,7 +138,7 @@ function onThumbClick(img: ImageRecord): void {
 
 .sub {
   font-size: 12px;
-  color: #999;
+  color: var(--text-3);
   margin-top: 2px;
 }
 

@@ -49,8 +49,8 @@ function onFiles(files: PickedFile[]): void {
 
 <style scoped>
 .page {
-  padding: 32px;
-  max-width: 960px;
+  padding: 24px 32px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -58,7 +58,7 @@ function onFiles(files: PickedFile[]): void {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .header h2 {
@@ -68,6 +68,6 @@ function onFiles(files: PickedFile[]): void {
 
 .provider-tag {
   font-size: 13px;
-  color: #888;
+  color: var(--text-3);
 }
 </style>

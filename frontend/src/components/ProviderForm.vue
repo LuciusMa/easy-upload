@@ -1,18 +1,35 @@
 <template>
-  <n-form label-placement="top" @submit.prevent>
-    <n-form-item label="配置名称">
-      <n-input v-model:value="form.name" placeholder="例如：我的 GitHub 图床" />
-    </n-form-item>
+  <n-form class="provider-form" label-placement="top" :show-feedback="false" @submit.prevent>
+    <div v-if="!isEdit" class="form-type-row">
+      <span class="form-type-row__label">图床类型</span>
+      <div class="type-switch" role="tablist" aria-label="图床类型">
+        <button
+          type="button"
+          class="type-switch__item"
+          :class="{ active: providerType === 'github' }"
+          @click="setProviderType('github')"
+        >
+          GitHub
+        </button>
+        <button
+          type="button"
+          class="type-switch__item"
+          :class="{ active: providerType === 'cloudflare_r2' }"
+          @click="setProviderType('cloudflare_r2')"
+        >
+          Cloudflare R2
+        </button>
+      </div>
+    </div>
 
-    <n-form-item v-if="!isEdit" label="图床类型">
-      <n-radio-group v-model:value="form.provider_type">
-        <n-radio-button value="github">GitHub</n-radio-button>
-        <n-radio-button value="cloudflare_r2">Cloudflare R2</n-radio-button>
-      </n-radio-group>
-    </n-form-item>
+    <n-grid :cols="2" :x-gap="16" :y-gap="8">
+      <n-form-item-gi :span="2" label="配置名称">
+        <n-input v-model:value="form.name" placeholder="例如：我的 GitHub 图床" />
+      </n-form-item-gi>
+    </n-grid>
 
     <GitHubProviderFields
-      v-if="form.provider_type === 'github'"
+      v-if="providerType === 'github'"
       v-model:changing-credentials="changingCredentials"
       :settings="githubSettings"
       :credentials="githubCreds"
@@ -28,8 +45,14 @@
       @cancel="cancelCredentialChange"
     />
 
-    <n-grid :cols="2" :x-gap="12">
+    <n-grid :cols="2" :x-gap="16" :y-gap="8">
       <n-form-item-gi label="命名策略">
+        <template #label>
+          <ProviderFieldLabel
+            label="命名策略"
+            hint="保留原名便于识别；时间戳避免重名；内容哈希适合长期去重。"
+          />
+        </template>
         <n-select
           v-model:value="namingStrategy"
           :options="[
@@ -40,6 +63,12 @@
         />
       </n-form-item-gi>
       <n-form-item-gi label="重名冲突处理">
+        <template #label>
+          <ProviderFieldLabel
+            label="重名冲突处理"
+            hint="自动重命名会追加序号；跳过会复用已有链接；覆盖会替换远端原文件。"
+          />
+        </template>
         <n-select
           v-model:value="conflictStrategy"
           :options="[
@@ -51,19 +80,21 @@
       </n-form-item-gi>
     </n-grid>
 
-    <n-form-item label="生成派生文件">
+    <div class="form-footer">
       <div class="switch-row">
         <n-switch
           v-model:value="generateDerivatives"
           data-testid="generate-derivatives-switch"
         />
-        <span class="switch-hint">
-          关闭后只上传原图，不生成预览图与 WebP/AVIF 变体；图库缩略图直接使用原图。
-        </span>
+        <ProviderFieldLabel
+          label="生成派生文件"
+          hint="关闭后只上传原图，不生成预览图与 WebP/AVIF 变体；图库缩略图直接使用原图。"
+        />
       </div>
-    </n-form-item>
-
-    <slot :submit="submit" :loading="loading" />
+      <div class="form-actions">
+        <slot :submit="submit" :loading="loading" />
+      </div>
+    </div>
   </n-form>
 </template>
 
@@ -79,6 +110,7 @@ import type {
   R2Settings,
 } from '@/api/types';
 import GitHubProviderFields from './GitHubProviderFields.vue';
+import ProviderFieldLabel from './ProviderFieldLabel.vue';
 import R2ProviderFields from './R2ProviderFields.vue';
 
 const props = defineProps<{
@@ -89,6 +121,12 @@ const emit = defineEmits<{
   saved: [provider: ProviderSafeView];
 }>();
 
+const providerType = ref<'github' | 'cloudflare_r2'>('github');
+
+function setProviderType(type: 'github' | 'cloudflare_r2'): void {
+  providerType.value = type;
+}
+
 const message = useMessage();
 const loading = ref(false);
 
@@ -96,7 +134,6 @@ const isEdit = computed(() => !!props.provider);
 
 const form = reactive({
   name: '',
-  provider_type: 'github' as 'github' | 'cloudflare_r2',
 });
 
 const githubCreds = reactive({ token: '' });
@@ -133,7 +170,7 @@ watch(
   (p) => {
     if (!p) return;
     form.name = p.name;
-    form.provider_type = p.provider_type;
+    providerType.value = p.provider_type;
     changingCredentials.value = false;
     const s = p.settings as Record<string, unknown>;
     if (p.provider_type === 'github') {
@@ -165,7 +202,7 @@ function buildPayload(): CreateProviderInput {
     conflictStrategy: conflictStrategy.value,
     generateDerivatives: generateDerivatives.value,
   };
-  if (form.provider_type === 'github') {
+  if (providerType.value === 'github') {
     const settings: Record<string, unknown> = {
       owner: githubSettings.owner.trim(),
       repo: githubSettings.repo.trim(),
@@ -208,7 +245,7 @@ async function submit(): Promise<ProviderSafeView | null> {
   const payload = buildPayload();
   // 新增时必须填写凭证；编辑时只有点了「更换」才要求填写
   const mustProvideCredentials = !isEdit.value || changingCredentials.value;
-  if (form.provider_type === 'github') {
+  if (providerType.value === 'github') {
     if (mustProvideCredentials && !payload.credentials.token) {
       message.warning(
         isEdit.value ? '请输入新的 Token，或取消更换' : '请填写 GitHub Token',
@@ -224,14 +261,15 @@ async function submit(): Promise<ProviderSafeView | null> {
       message.warning('请填写 Bucket 名称');
       return null;
     }
-    if (
-      mustProvideCredentials &&
-      (!r2Creds.accessKeyId || !r2Creds.secretAccessKey || !r2Creds.accountId)
-    ) {
-      message.warning(
-        isEdit.value ? '更换 R2 凭证需完整填写三项' : '请填写完整的 R2 凭证',
-      );
-      return null;
+    if (mustProvideCredentials) {
+      const missing: string[] = [];
+      if (!r2Creds.accessKeyId) missing.push('Access Key ID');
+      if (!r2Creds.secretAccessKey) missing.push('Secret Access Key');
+      if (!r2Creds.accountId) missing.push('Account ID');
+      if (missing.length > 0) {
+        message.warning(`请填写 ${missing.join('、')}`);
+        return null;
+      }
     }
   }
 
@@ -260,15 +298,70 @@ async function submit(): Promise<ProviderSafeView | null> {
 </script>
 
 <style scoped>
+.form-type-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.form-type-row__label {
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--text-1);
+}
+
+.type-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-muted);
+  border-radius: 6px;
+}
+
+.type-switch__item {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.type-switch__item:hover {
+  color: var(--text-1);
+}
+
+.type-switch__item.active {
+  background: #fff;
+  color: var(--text-1);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
 .switch-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.switch-hint {
-  font-size: 12px;
-  color: #999;
-  line-height: 1.5;
+.form-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding: 6px 0 2px;
+  background: #fff;
+  border-top: 1px solid var(--border);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>
