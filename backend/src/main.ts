@@ -41,6 +41,12 @@ async function main(): Promise<void> {
   // 3. 仓储（业务层只依赖 IRepository，具体实现由工厂选择）
   const repo: IRepository = createRepository(conn);
 
+  // 上次进程异常退出（崩溃/被强杀）时同步记录会停在 running，启动时统一收尾
+  const interrupted = await repo.syncLog.markInterrupted('同步未完成（后端进程中断）');
+  if (interrupted > 0) {
+    logger.warn('已将中断的同步记录标记为失败', { count: interrupted });
+  }
+
   // 4. 服务装配
   const tracker = new ProgressTracker();
   const auth = new AuthService(repo, config);

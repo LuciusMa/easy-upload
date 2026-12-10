@@ -46,5 +46,19 @@ export function createSyncLogRepository(db: Database.Database): IRepository['syn
         .prepare('SELECT * FROM sync_logs WHERE provider_config_id = ? ORDER BY started_at DESC LIMIT ?')
         .all(providerConfigId, limit) as SyncLogRecord[];
     },
+
+    markInterrupted: async (message: string): Promise<number> => {
+      try {
+        const info = db
+          .prepare(
+            `UPDATE sync_logs SET status = 'failed', error_message = ?, completed_at = ?
+             WHERE status = 'running'`,
+          )
+          .run(message, sqliteNow());
+        return info.changes;
+      } catch (e) {
+        handleDbError(e);
+      }
+    },
   };
 }

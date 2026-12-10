@@ -261,3 +261,42 @@ describe('SyncService', () => {
     await expect(sync.sync(providerConfigId)).resolves.toMatchObject({ status: 'completed' });
   });
 });
+
+describe('syncLog.markInterrupted', () => {
+  it('启动时把残留 running 记录标记为失败，已完成记录不受影响', async () => {
+    const ctx = await createTestDb();
+    const record = await ctx.repo.provider.create({
+      provider_type: 'cloudflare_r2',
+      name: 'interrupt-test',
+      credentials_encrypted: '{}',
+      settings_json: '{}',
+    });
+    const running = await ctx.repo.syncLog.create({
+      provider_config_id: record.id,
+      provider_type: 'cloudflare_r2',
+      sync_type: 'manual',
+    });
+    const done = await ctx.repo.syncLog.create({
+      provider_config_id: record.id,
+      provider_type: 'cloudflare_r2',
+      sync_type: 'manual',
+    });
+    await ctx.repo.syncLog.finish(done.id, {
+      status: 'completed',
+      objects_added: 1,
+      objects_updated: 0,
+      objects_removed: 0,
+    });
+
+    const count = await ctx.repo.syncLog.markInterrupted('同步未完成（后端进程中断）');
+
+    expect(count).toBe(1);
+    const logs = await ctx.repo.syncLog.findRecent(record.id, 10);
+    const interrupted = logs.find((l) => l.id === running.id)!;
+    expect(interrupted.status).toBe('failed');
+    expect(interrupted.error_message).toContain('进程中断');
+    expect(interrupted.completed_at).toBeTruthy();
+    expect(logs.find((l) => l.id === done.id)!.status).toBe('completed');
+    ctx.db.close();
+  });
+});

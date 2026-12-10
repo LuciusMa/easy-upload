@@ -113,6 +113,8 @@ export interface IRepository {
       },
     ): Promise<void>;
     findRecent(providerConfigId: number, limit: number): Promise<SyncLogRecord[]>;
+    /** 启动时把上次进程异常退出残留的 running 记录标记为失败，返回处理条数 */
+    markInterrupted(message: string): Promise<number>;
   };
 
   uploadTask: {
