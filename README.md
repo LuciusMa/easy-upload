@@ -287,7 +287,7 @@ npm test                               # 4 个桌面端 Rust 单元测试
 ## ⚠️ 已知限制
 
 1. **桌面端体积**：sidecar 嵌入完整 Node.js + sharp 原生模块，`.dmg` ~66MB。Electron 反而因为没有 sharp 原生依赖可能更小，但 Tauri 的优势是内存占用（~50MB vs Electron ~200MB）。
-2. **跨平台构建**：本机（macOS）只能构建 macOS；Windows / Linux 由 GitHub Actions 在对应 runner 构建（sidecar 二进制与平台绑定），CI 已实测出包，但尚未做实机安装冒烟。
+2. **跨平台构建**：本机（macOS）只能构建 macOS；Windows / Linux 由 GitHub Actions 在对应 runner 构建（sidecar 二进制与平台绑定）。CI 已实测出包；macOS x64（Intel）与 Windows x64 已实机安装验证可用，macOS arm64 与 Linux 尚未实机冒烟。
 3. **Server 模式首次登录**：Server 模式下首次访问会进入 Onboarding，调用 `POST /api/auth/initialize` 创建管理员；桌面模式自动跳过认证。
 4. **R2 自定义域名**：R2 未配置 `customDomain` 时会生成 `https://{bucket}.{accountId}.r2.cloudflarestorage.com/{key}`，Bucket 未开放公共访问时链接无法直接打开。
 5. **MySQL 已搁置**：当前只支持 SQLite。持久化层通过 `IRepository` 抽象与 `createRepository` 工厂隔离，未来更换数据库时新增实现即可，不需要改业务层。

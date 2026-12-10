@@ -1,8 +1,8 @@
 # EasyUpload MVP 开发计划
 
 > 状态：现行  
-> 版本：v1.2  
-> 日期：2026-12-08（初版 2026-10-20）  
+> 版本：v1.3  
+> 日期：2026-12-10（初版 2026-10-20）  
 > 范围：原 4 大功能 + 产品评审 6 项 P0  
 > 说明：本版将 MySQL 方案标记为搁置，仅保留 SQLite 与 IRepository 抽象。
 
@@ -120,7 +120,7 @@
 |--------|------|------|------|
 | M1 | Phase 0+1 完成 | 后端 API 全链路 Postman 通过 | ✅ 已完成 |
 | M2 | Phase 2 完成 | Web 端完整可用（localhost 部署） | ✅ 已完成 |
-| M3 | Phase 3 完成 | 三平台桌面包 + docker-compose 一键部署 | 🟡 macOS + Docker SQLite 完成；Windows/Linux 未验证 |
+| M3 | Phase 3 完成 | 三平台桌面包 + docker-compose 一键部署 | 🟡 macOS x64（Intel）与 Windows 已完成实机验证；macOS arm64 / Linux 未实机验证 |
 
 ---
 
@@ -128,6 +128,7 @@
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| v1.3 | 2026-12-10 | M3 状态更新：macOS x64（Intel）与 Windows 已实机验证，arm64 / Linux 未实机验证 |
 | v1.2 | 2026-12-08 | MySQL 方案标记为搁置；移除 mysql2 与 MySQL 部署任务 |
 | v1.1 | 2026-12-07 | 更新 Phase 3 状态；补充回收站 UI、窗口显示、sidecar 瘦身等实际交付；里程碑状态化 |
 | v1.0 | 2026-10-20 | 初版 |
