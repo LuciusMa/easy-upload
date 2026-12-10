@@ -126,7 +126,40 @@ test.describe('图库复制链接', () => {
     await page.route('**/api/images**', (route) => {
       const url = new URL(route.request().url());
       if (route.request().method() === 'GET' && url.pathname === '/api/images') {
-        return route.fulfill(ok({ items: [image()], total: 1, page: 1, pageSize: 48 }));
+        const detailed = image({
+          variants_generated: 4,
+          variant_details: JSON.stringify([
+            {
+              role: 'original',
+              format: 'webp',
+              key: 'images/cat.webp',
+              url: 'https://cdn.example.com/images/cat.webp',
+              status: 'done',
+            },
+            {
+              role: 'original',
+              format: 'avif',
+              key: 'images/cat.avif',
+              url: 'https://cdn.example.com/images/cat.avif',
+              status: 'done',
+            },
+            {
+              role: 'preview',
+              format: 'webp',
+              key: 'previews/cat.webp',
+              url: 'https://cdn.example.com/previews/cat.webp',
+              status: 'done',
+            },
+            {
+              role: 'preview',
+              format: 'avif',
+              key: 'previews/cat.avif',
+              url: 'https://cdn.example.com/previews/cat.avif',
+              status: 'done',
+            },
+          ]),
+        });
+        return route.fulfill(ok({ items: [detailed], total: 1, page: 1, pageSize: 48 }));
       }
       return route.fallback();
     });

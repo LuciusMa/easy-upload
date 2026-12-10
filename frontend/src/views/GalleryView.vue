@@ -25,7 +25,6 @@
             @clear="reload"
           />
           <n-button size="small" @click="reload">搜索</n-button>
-          <n-button size="small" text :loading="loading" @click="reload">刷新</n-button>
         </div>
         <ImageGrid :images="images" :loading="loading" @copy="onCopy">
           <template #extra="{ image }">
