@@ -21,7 +21,8 @@
         "resizable": true,
         "fullscreen": false,
         "visible": false,
-        "devtools": true
+        "devtools": true,
+        "dragDropEnabled": false
       }
     ],
     "security": {
