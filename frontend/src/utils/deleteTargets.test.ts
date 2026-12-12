@@ -51,6 +51,30 @@ describe('collectDeleteTargetKeys 使用变种明细', () => {
       'dir/_derived/a.png.preview.webp',
     ]);
   });
+
+  it('按白名单顺序展示全部 done 角色与格式', () => {
+    const allDone = details.map((item) => ({ ...item, status: 'done' as const }));
+    expect(
+      collectDeleteTargetKeys(
+        makeImage({
+          variant_details: JSON.stringify(allDone),
+          preview_remote_key: 'dir/_derived/a.png.preview.webp',
+        }),
+      ),
+    ).toEqual([
+      'dir/a.png',
+      'dir/_derived/a.png.webp',
+      'dir/_derived/a.png.avif',
+      'dir/_derived/a.png.preview.webp',
+      'dir/_derived/a.png.preview.avif',
+    ]);
+  });
+
+  it('明细未覆盖独立预览时保留 preview_remote_key 兜底', () => {
+    expect(
+      collectDeleteTargetKeys(makeImage({ variant_details: JSON.stringify([details[0]]) })),
+    ).toEqual(['dir/a.png', 'dir/_derived/a.png.webp', 'dir/_previews/a.webp']);
+  });
 });
 
 describe('collectDeleteTargetKeys', () => {
@@ -96,6 +120,20 @@ describe('collectDeleteTargetKeys', () => {
       'dir/_previews/a.webp',
       'dir/_previews/a.avif',
     ]);
+  });
+
+  it('没有预览地址时只展示原图与原图变体', () => {
+    expect(collectDeleteTargetKeys(makeImage({ preview_remote_key: null }))).toEqual([
+      'dir/a.png',
+      'dir/a.webp',
+      'dir/a.avif',
+    ]);
+  });
+
+  it('点位于文件名开头时仍按实际扩展名判断', () => {
+    expect(
+      collectDeleteTargetKeys(makeImage({ remote_key: '.avif', preview_remote_key: null })),
+    ).toEqual(['.avif']);
   });
 
   it('预览复用原图时不重复展示预览', () => {

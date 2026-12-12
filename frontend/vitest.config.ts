@@ -14,5 +14,13 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/test/setup.ts'],
     testTimeout: 20_000,
+    coverage: {
+      provider: 'v8',
+      all: true,
+      include: ['src/**/*.{ts,vue}'],
+      exclude: ['src/**/*.test.ts', 'src/test/**', 'src/**/*.d.ts'],
+      reporter: ['text', 'json-summary', 'html'],
+      reportsDirectory: './coverage',
+    },
   },
 });

@@ -37,12 +37,30 @@ describe('运行环境配置', () => {
     expect(wsBaseUrl()).toBe('ws://127.0.0.1:18080');
   });
 
-  it('桌面端从 Tauri 命令读取实际端口', async () => {
-    setDesktop(true, { invoke: async () => 19000 });
+  it('桌面端从指定 Tauri 命令读取实际端口', async () => {
+    const invoke = vi.fn(async () => 19000);
+    setDesktop(true, { invoke });
     await initDesktopRuntime();
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith('get_backend_port');
     expect(apiBaseUrl()).toBe('http://127.0.0.1:19000');
     expect(wsBaseUrl()).toBe('ws://127.0.0.1:19000');
   });
+
+  it.each([1, 65535])('接受合法边界端口 %i', async (port) => {
+    setDesktop(true, { invoke: async () => port });
+    await initDesktopRuntime();
+    expect(apiBaseUrl()).toBe(`http://127.0.0.1:${port}`);
+  });
+
+  it.each([0, -1, 65536, 1.5, Number.NaN, Number.POSITIVE_INFINITY, '19000', null, undefined])(
+    '拒绝非法端口 %s 并保留默认端口',
+    async (port) => {
+      setDesktop(true, { invoke: async () => port });
+      await initDesktopRuntime();
+      expect(apiBaseUrl()).toBe('http://127.0.0.1:18080');
+    },
+  );
 
   it('端口获取失败时回退默认端口', async () => {
     setDesktop(true, {

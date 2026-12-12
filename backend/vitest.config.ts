@@ -7,5 +7,12 @@ export default defineConfig({
     exclude: ['tests/integration/**', 'node_modules/**'],
     testTimeout: 20_000,
     hookTimeout: 20_000,
+    coverage: {
+      provider: 'v8',
+      all: true,
+      include: ['src/**/*.ts'],
+      reporter: ['text', 'json-summary', 'html'],
+      reportsDirectory: './coverage',
+    },
   },
 });

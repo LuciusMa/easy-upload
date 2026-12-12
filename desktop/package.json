@@ -9,6 +9,8 @@
     "dev:desktop": "npm run sidecar && tauri dev",
     "dev": "echo '请分两步运行:\\n  终端1: cd desktop && npm run dev:frontend\\n  终端2: cd desktop && npm run dev:desktop' && exit 1",
     "test": "cd src-tauri && cargo test",
+    "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && cd src-tauri && cargo llvm-cov --json --summary-only --output-path ../coverage/coverage.json",
+    "test:mutation": "cd src-tauri && cargo mutants --re 'load_or_create_hex_secret|get_backend_port'",
     "build:app": "npm run sidecar && tauri build",
     "build:mac": "npm run build:app && bash scripts/sign-app.sh",
     "build": "npm run build:mac"

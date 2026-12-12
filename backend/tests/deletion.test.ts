@@ -36,12 +36,12 @@ function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {
 
 describe('collectDeleteTargets', () => {
   it('PNG：原图 + WebP/AVIF + 预览 + 预览 AVIF', () => {
-    expect(collectDeleteTargets(makeImage()).map((t) => t.remoteKey)).toEqual([
-      'dir/a.png',
-      'dir/a.webp',
-      'dir/a.avif',
-      'dir/_previews/a.webp',
-      'dir/_previews/a.avif',
+    expect(collectDeleteTargets(makeImage())).toEqual([
+      { remoteKey: 'dir/a.png', fileType: 'original' },
+      { remoteKey: 'dir/a.webp', fileType: 'original_variant_webp' },
+      { remoteKey: 'dir/a.avif', fileType: 'original_variant_avif' },
+      { remoteKey: 'dir/_previews/a.webp', fileType: 'preview' },
+      { remoteKey: 'dir/_previews/a.avif', fileType: 'preview_variant_avif' },
     ]);
   });
 
@@ -153,17 +153,35 @@ describe('collectDeleteTargets 使用变种明细', () => {
     ]);
   });
 
+  it('按白名单顺序返回所有 done 变体及文件类型', () => {
+    const allDone = details.map((item) => ({ ...item, status: 'done' as const }));
+    const targets = collectDeleteTargets(
+      makeImage({
+        variant_details: JSON.stringify(allDone),
+        preview_remote_key: 'dir/_derived/a.png.preview.webp',
+      }),
+    );
+
+    expect(targets).toEqual([
+      { remoteKey: 'dir/a.png', fileType: 'original' },
+      { remoteKey: 'dir/_derived/a.png.webp', fileType: 'original_variant_webp' },
+      { remoteKey: 'dir/_derived/a.png.avif', fileType: 'original_variant_avif' },
+      { remoteKey: 'dir/_derived/a.png.preview.webp', fileType: 'preview' },
+      { remoteKey: 'dir/_derived/a.png.preview.avif', fileType: 'preview_variant_avif' },
+    ]);
+  });
+
   it('明细缺少预览主对象时兜底 preview_remote_key', () => {
     const targets = collectDeleteTargets(
       makeImage({
         variant_details: JSON.stringify([details[0]]),
         preview_remote_key: 'dir/_derived/a.png.preview.webp',
       }),
-    ).map((t) => t.remoteKey);
+    );
     expect(targets).toEqual([
-      'dir/a.png',
-      'dir/_derived/a.png.webp',
-      'dir/_derived/a.png.preview.webp',
+      { remoteKey: 'dir/a.png', fileType: 'original' },
+      { remoteKey: 'dir/_derived/a.png.webp', fileType: 'original_variant_webp' },
+      { remoteKey: 'dir/_derived/a.png.preview.webp', fileType: 'preview' },
     ]);
   });
 

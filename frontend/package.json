@@ -10,6 +10,9 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "node ../scripts/mutation-audit.mjs",
+    "test:mutation:summary": "node ../scripts/mutation-audit.mjs --summary-only",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
@@ -22,8 +25,11 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.5",
     "@vitejs/plugin-vue": "^5.2.1",
+    "@vitest/coverage-v8": "^2.1.9",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^25.0.1",
     "typescript": "~5.7.2",

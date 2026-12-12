@@ -10,6 +10,8 @@ describe('guessContentType', () => {
     expect(guessContentType('e.gif')).toBe('image/gif');
     expect(guessContentType('f.avif')).toBe('image/avif');
     expect(guessContentType('g.svg')).toBe('image/svg+xml');
+    expect(guessContentType('h.tif')).toBe('image/tiff');
+    expect(guessContentType('i.TIFF')).toBe('image/tiff');
   });
 
   it('未知扩展名回退到 octet-stream', () => {

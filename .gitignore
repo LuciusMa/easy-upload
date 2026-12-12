@@ -51,5 +51,13 @@ Thumbs.db
 ehthumbs.db
 ehthumbs_vista.db
 $RECYCLE.BIN/
+
+# ============ 测试报告 ============
+coverage/
+reports/
+.stryker-tmp/
+mutants.out/
+mutants.out.old/
+stryker.log
 .Spotlight-V100/
 .Trashes/

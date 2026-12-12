@@ -5,8 +5,10 @@ import {
   buildRemoteKey,
   buildDerivedKey,
   isDerivedKey,
+  isImageKey,
   isSourceImageKey,
   previewKeyCandidates,
+  replaceKeyExt,
   resolveConflict,
   splitKey,
   stemOf,
@@ -17,8 +19,9 @@ describe('sanitizeSegment', () => {
     expect(sanitizeSegment('a/b:c*d?e"f<g>h|i')).toBe('abcdefghi');
   });
 
-  it('空格转连字符', () => {
+  it('连续空格只转换为一个连字符', () => {
     expect(sanitizeSegment('my photo 01')).toBe('my-photo-01');
+    expect(sanitizeSegment('my   photo')).toBe('my-photo');
   });
 
   it('去掉开头的点', () => {
@@ -41,12 +44,17 @@ describe('sanitizeRelativePath', () => {
     expect(sanitizeRelativePath('blog/2024/my pic.png')).toBe('blog/2024/my-pic.png');
     expect(sanitizeRelativePath('../../etc/passwd')).toBe('etc/passwd');
     expect(sanitizeRelativePath('./a/./b.png')).toBe('a/b.png');
+    expect(sanitizeRelativePath('a//b.png')).toBe('a/b.png');
   });
 });
 
 describe('buildRemoteKey', () => {
   it('keep 策略保留原名', () => {
     expect(buildRemoteKey({ relativePath: 'a/b.png', namingStrategy: 'keep' })).toBe('a/b.png');
+  });
+
+  it('无扩展名时保留完整文件名', () => {
+    expect(buildRemoteKey({ relativePath: 'a/cat', namingStrategy: 'keep' })).toBe('a/cat');
   });
 
   it('timestamp 策略加前缀', () => {
@@ -117,11 +125,21 @@ describe('key 拆分与原图格式判断', () => {
   it('splitKey 拆分目录与文件名', () => {
     expect(splitKey('a/b/c.png')).toEqual({ dir: 'a/b', name: 'c.png' });
     expect(splitKey('c.png')).toEqual({ dir: '', name: 'c.png' });
+    expect(splitKey('/c.png')).toEqual({ dir: '', name: 'c.png' });
   });
 
   it('stemOf 去掉最后一个扩展名', () => {
     expect(stemOf('cat.tar.gz')).toBe('cat.tar');
     expect(stemOf('noext')).toBe('noext');
+  });
+
+  it('isImageKey 只接受完整图片扩展名', () => {
+    for (const key of ['a.jpg', 'a.jpeg', 'a.png', 'a.webp', 'a.gif', 'a.avif', 'a.tif', 'a.tiff', 'a.SVG']) {
+      expect(isImageKey(key)).toBe(true);
+    }
+    for (const key of ['a.jpg.exe', 'a.tif.txt', 'a.svgz', 'a.txt']) {
+      expect(isImageKey(key)).toBe(false);
+    }
   });
 
   it('isSourceImageKey 排除 webp/avif 变体', () => {
@@ -140,6 +158,19 @@ describe('key 拆分与原图格式判断', () => {
   });
 });
 
+describe('replaceKeyExt', () => {
+  it('无扩展名或点仅位于目录名时原样返回', () => {
+    expect(replaceKeyExt('cat', 'webp')).toBe('cat');
+    expect(replaceKeyExt('folder.name/cat', 'webp')).toBe('folder.name/cat');
+  });
+
+  it('点开头文件与自带点的新扩展名不会破坏路径', () => {
+    expect(replaceKeyExt('.avif', 'webp')).toBe('.webp');
+    expect(replaceKeyExt('dir/.avif', '.webp')).toBe('dir/.webp');
+    expect(replaceKeyExt('dir/cat.tar.gz', '.avif')).toBe('dir/cat.tar.avif');
+  });
+});
+
 describe('resolveConflict', () => {
   it('无冲突直接返回', async () => {
     expect(await resolveConflict('a.png', () => false, 'rename')).toBe('a.png');
@@ -147,6 +178,10 @@ describe('resolveConflict', () => {
 
   it('skip 冲突返回 null', async () => {
     expect(await resolveConflict('a.png', () => true, 'skip')).toBeNull();
+  });
+
+  it('rename 连续 1000 个冲突后使用时间戳兜底', async () => {
+    expect(await resolveConflict('a.png', () => true, 'rename')).toMatch(/^a-\d+\.png$/);
   });
 
   it('overwrite 冲突保持原 key', async () => {

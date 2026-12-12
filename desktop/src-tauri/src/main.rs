@@ -190,17 +190,25 @@ mod tests {
     }
 
     #[test]
-    fn ensure_encryption_key_replaces_invalid_file() {
-        let dir = temp_dir();
-        fs::create_dir_all(&dir).expect("创建测试目录失败");
-        fs::write(dir.join("encryption.key"), "not-a-valid-key").expect("写入无效密钥失败");
+    fn ensure_encryption_key_replaces_each_kind_of_invalid_file() {
+        let invalid_keys = [
+            "not-a-valid-key".to_string(),
+            "g".repeat(64),
+            "a".repeat(63),
+        ];
 
-        let key = ensure_encryption_key(&dir).expect("替换无效密钥失败");
-        assert_eq!(key.len(), 64);
-        assert!(key.chars().all(|c| c.is_ascii_hexdigit()));
-        assert_ne!(key, "not-a-valid-key");
+        for invalid in invalid_keys {
+            let dir = temp_dir();
+            fs::create_dir_all(&dir).expect("创建测试目录失败");
+            fs::write(dir.join("encryption.key"), &invalid).expect("写入无效密钥失败");
 
-        fs::remove_dir_all(&dir).ok();
+            let key = ensure_encryption_key(&dir).expect("替换无效密钥失败");
+            assert_eq!(key.len(), 64);
+            assert!(key.chars().all(|c| c.is_ascii_hexdigit()));
+            assert_ne!(key, invalid);
+
+            fs::remove_dir_all(&dir).ok();
+        }
     }
 
     #[test]
@@ -217,6 +225,6 @@ mod tests {
 
     #[test]
     fn backend_port_is_fixed() {
-        assert_eq!(get_backend_port(), BACKEND_PORT);
+        assert_eq!(get_backend_port(), 18080);
     }
 }

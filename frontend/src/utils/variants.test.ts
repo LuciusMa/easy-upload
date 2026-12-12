@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ImageRecord } from '@/api/types';
-import { parseVariantDetails, variantEntry } from './variants';
+import { parseVariantDetails, previewFallbackUrl, variantEntry } from './variants';
 
 function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {
   return {
@@ -72,6 +72,26 @@ describe('parseVariantDetails', () => {
   it('解析明细数组', () => {
     expect(parseVariantDetails(JSON.stringify(details))).toHaveLength(4);
   });
+
+  it('非数组 JSON 返回空数组', () => {
+    expect(parseVariantDetails('{}')).toEqual([]);
+    expect(parseVariantDetails('null')).toEqual([]);
+  });
+
+  it('过滤字段缺失或类型错误的数组项', () => {
+    const valid = details[0];
+    const input = JSON.stringify([
+      null,
+      42,
+      {},
+      { ...valid, key: 7 },
+      { ...valid, role: null },
+      { ...valid, format: false },
+      valid,
+    ]);
+
+    expect(parseVariantDetails(input)).toEqual([valid]);
+  });
 });
 
 describe('variantEntry', () => {
@@ -81,36 +101,79 @@ describe('variantEntry', () => {
       preview_remote_key: 'dir/_previews/a.webp',
       variants_generated: 1,
     });
-    expect(variantEntry(img, 'original', 'webp')?.url).toBe(
-      'https://cdn.example.com/dir/a.webp',
-    );
-    expect(variantEntry(img, 'preview', 'avif')?.url).toBe(
-      'https://cdn.example.com/dir/_previews/a.avif',
-    );
+    expect(variantEntry(img, 'original', 'webp')).toEqual({
+      url: 'https://cdn.example.com/dir/a.webp',
+      status: 'unknown',
+      muted: false,
+    });
+    expect(variantEntry(img, 'preview', 'avif')).toEqual({
+      url: 'https://cdn.example.com/dir/_previews/a.avif',
+      status: 'unknown',
+      muted: false,
+    });
     // base 已是 webp，不需要额外 webp source
     expect(variantEntry(img, 'preview', 'webp')).toBeNull();
   });
 
   it('旧数据未生成变种时标记 muted', () => {
     const img = makeImage({ variants_generated: 0 });
-    expect(variantEntry(img, 'original', 'webp')?.muted).toBe(true);
+    expect(variantEntry(img, 'original', 'webp')).toEqual({
+      url: 'https://cdn.example.com/dir/a.webp',
+      status: 'unknown',
+      muted: true,
+    });
   });
 
-  it('done 返回明细中的 url', () => {
-    const img = makeImage({ variant_details: JSON.stringify(details) });
-    expect(variantEntry(img, 'original', 'webp')?.url).toBe(
-      'https://cdn.example.com/dir/_derived/a.png.webp',
-    );
+  it('旧规则扩展名判断不区分大小写', () => {
+    const img = makeImage({ preview_url: 'https://cdn.example.com/dir/_previews/A.WEBP' });
+    expect(variantEntry(img, 'preview', 'webp')).toBeNull();
   });
 
-  it('skipped / failed 不返回地址', () => {
+  it('done 返回对应 role 与 format 的完整明细', () => {
     const img = makeImage({ variant_details: JSON.stringify(details) });
-    expect(variantEntry(img, 'original', 'avif')?.url).toBeNull();
-    expect(variantEntry(img, 'preview', 'avif')?.url).toBeNull();
+    expect(variantEntry(img, 'original', 'webp')).toEqual({
+      url: 'https://cdn.example.com/dir/_derived/a.png.webp',
+      status: 'done',
+      muted: false,
+    });
+    expect(variantEntry(img, 'preview', 'webp')).toEqual({
+      url: 'https://cdn.example.com/dir/_derived/a.png.preview.webp',
+      status: 'done',
+      muted: false,
+    });
+  });
+
+  it('skipped / failed 不返回地址并保留各自状态', () => {
+    const img = makeImage({ variant_details: JSON.stringify(details) });
+    expect(variantEntry(img, 'original', 'avif')).toEqual({
+      url: null,
+      status: 'skipped',
+      muted: true,
+    });
+    expect(variantEntry(img, 'preview', 'avif')).toEqual({
+      url: null,
+      status: 'failed',
+      muted: true,
+    });
   });
 
   it('明细中不存在的变种视为不存在', () => {
     const img = makeImage({ variant_details: JSON.stringify([details[0]]) });
-    expect(variantEntry(img, 'original', 'avif')?.url).toBeNull();
+    expect(variantEntry(img, 'original', 'avif')).toEqual({
+      url: null,
+      status: 'skipped',
+      muted: true,
+    });
+  });
+});
+
+describe('previewFallbackUrl', () => {
+  it('优先使用预览地址，没有预览时回退原图', () => {
+    expect(previewFallbackUrl(makeImage())).toBe(
+      'https://cdn.example.com/dir/_derived/a.png.preview.webp',
+    );
+    expect(previewFallbackUrl(makeImage({ preview_url: null }))).toBe(
+      'https://cdn.example.com/dir/a.png',
+    );
   });
 });
