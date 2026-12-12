@@ -15,11 +15,15 @@
 cd backend && npm test
 cd backend && npm run lint
 cd backend && npm run build
+cd backend && npm run test:coverage   # 行/分支/函数覆盖率
+cd backend && npm run test:mutation   # 变异测试，输出 reports/mutation/summary.json
 
 # 前端：单测 / 类型检查 / E2E
 cd frontend && npm test
 cd frontend && npm run typecheck
 cd frontend && npm run test:e2e    # Playwright，后端与 WS 均 mock，不依赖真实图床
+cd frontend && npm run test:coverage
+cd frontend && npm run test:mutation
 
 # 桌面端：Rust 单测
 cd desktop && npm test

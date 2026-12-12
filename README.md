@@ -1,7 +1,9 @@
 # EasyUpload 图床管理工具
 
-> 多图床统一管理工具。支持 GitHub、Cloudflare R2，一键上传自动压缩，远程同步 + 本地索引。
-> 提供 **Tauri 桌面客户端**（跨平台）和 **Docker Web 部署**两种形态。
+> 多图床统一管理工具。支持 GitHub、Cloudflare R2，一键上传自动压缩，远程同步 + 本地索引。  
+> 提供 **Tauri 桌面客户端**（跨平台，免登录）和 **Docker Web 部署**（分账号，未做权限控制，可按需二开）两种形态。  
+>
+> 这个项目是我和 AI 协作从零做出来的，完整的踩坑过程与反思见 [开发历程](docs/19-开发历程（AI协作）.md)。如果它对你有用，欢迎点个 ⭐️。
 
 ---
 
@@ -95,6 +97,7 @@ EasyUpload/
 │   │   └── sign-app.sh           # codesign + 去除 quarantine
 │   └── package.json
 │
+├── scripts/                      # 跨子项目共享脚本（变异审计 mutation-audit.mjs 等）
 ├── docker-compose.yml            # backend + frontend
 ├── .env.example                  # Docker 环境变量模板
 ├── docs/                         # 设计文档（见文末索引）
@@ -115,7 +118,7 @@ cp .env.example .env
 
 npm install
 npm run dev            # tsx watch，热重载 http://127.0.0.1:3000
-npm test               # 218 个单元测试
+npm test               # 264 个单元测试
 npm run build          # tsc → dist/
 npm run start          # node dist/main.js
 ```
@@ -263,15 +266,24 @@ curl -X POST http://127.0.0.1:3000/api/uploads \
 
 ```bash
 cd backend
-npm test                               # 218 个后端单元测试
+npm test                               # 264 个后端单元测试
 node tests/integration/api.test.mjs    # 38 个集成用例（需先启动后端并配置 R2 测试凭证）
 
 cd ../frontend
-npm test                               # 115 个前端单元测试
+npm test                               # 146 个前端单元测试
 npm run test:e2e                       # 19 个浏览器 E2E（Playwright，mock 后端）
 
 cd ../desktop
 npm test                               # 4 个桌面端 Rust 单元测试
+```
+
+```bash
+# 覆盖率（行 / 分支 / 函数）
+cd backend && npm run test:coverage
+cd frontend && npm run test:coverage
+# 变异测试（检验测试真实有效性，筛查虚假糊弄断言）
+cd backend && npm run test:mutation
+cd frontend && npm run test:mutation
 ```
 
 测试覆盖：
@@ -280,6 +292,7 @@ npm test                               # 4 个桌面端 Rust 单元测试
 - 前端 E2E：登录守卫、粘贴上传 + WS 进度、上传队列跨页保持、图库复制 WebP/AVIF 链接、图床配置引导（测试失败回滚 / 派生文件开关 / 编辑凭证安全）、同步页修复入口
 - 桌面端单测：加密/JWT 密钥创建与复用、后端端口
 - 集成测试：Fastify 路由（上传 / 同步 / Provider CRUD / 认证 / 删除与残留 / 统计）
+- 变异测试：后端 / 前端目标模块已引入 Stryker，桌面端目标函数已引入 cargo-mutants
 - 未覆盖：桌面端窗口启动与 sidecar 联调（手工）
 
 ---
@@ -318,6 +331,7 @@ npm test                               # 4 个桌面端 Rust 单元测试
 | 14 | [需求追踪矩阵](docs/14-需求追踪矩阵.md) | 现行 | 需求 → 设计 → 实现 → 测试 |
 | 15 | [当前架构梳理](docs/15-当前架构梳理.md) | 现行 | 架构现状、核心数据流、问题清单（P1-P3） |
 | 18 | [跨平台构建与 CI 发布方案](docs/18-跨平台构建与CI发布方案.md) | 已落地 | 保留 Tauri、Node 化构建脚本、GitHub Actions 四平台出包与分发（v0.1.2 已发布） |
+| 19 | [开发历程（AI 协作）](docs/19-开发历程（AI协作）.md) | 现行 | 从需求到跨平台出包的个人复盘：AI 编码、治理、测试与重构经验 |
 
 ---
 
